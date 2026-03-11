@@ -32,14 +32,19 @@ class CoinRepositoryImpl(application: Application) : CoinRepository {
 
     override suspend fun loadData() {
         while (true) {
-            val topCoins = apiService.getTopCoinsInfo(limit = 50)
-            val fSyms = mapper.mapNamesListToString(topCoins)
-            val jsonContainer = apiService.getFullPriceList(fSyms = fSyms)
-            val coinInfoDtoList = mapper.mapJsonContainerToListCoinInfo(jsonContainer)
-            val dbModelList = coinInfoDtoList.map {
-                mapper.mapDtoToDbModel(it)
+            try {
+                val topCoins = apiService.getTopCoinsInfo(limit = 50)
+                val fSyms = mapper.mapNamesListToString(topCoins)
+                val jsonContainer = apiService.getFullPriceList(fSyms = fSyms)
+                val coinInfoDtoList = mapper.mapJsonContainerToListCoinInfo(jsonContainer)
+                val dbModelList = coinInfoDtoList.map {
+                    mapper.mapDtoToDbModel(it)
+                }
+                coinInfoDao.insertCoinInfoList(dbModelList)
+            } catch (_: Exception) {
+                // это на случай, если у нас нет интернета, а мы туда лезем - получаем ошибку. Но обрабатывать её не обязательно.
+                // За счет delay чз 10 сек мы снова попытаемся загрузить данные. И так бесконечно.
             }
-            coinInfoDao.insertCoinInfoList(dbModelList)
             delay(DEFAULT_LOAD_DATA_DELAY)
         }
     }

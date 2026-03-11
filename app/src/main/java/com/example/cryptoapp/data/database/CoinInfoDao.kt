@@ -16,5 +16,5 @@ interface CoinInfoDao {
     fun getInfoAboutCoin(fSym: String): LiveData<CoinInfoDbModel>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertCoinInfoList(priceList: List<CoinInfoDbModel>)
+    suspend fun insertCoinInfoList(priceList: List<CoinInfoDbModel>)
 }
