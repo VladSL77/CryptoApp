@@ -8,22 +8,26 @@ import androidx.work.WorkerParameters
 import com.example.cryptoapp.data.database.CoinInfoDao
 import com.example.cryptoapp.data.mappers.CoinMapper
 import com.example.cryptoapp.data.network.ApiService
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 
 /*
 В обычном случае система создает экземпляр класса Воркер сама, где по умолчанию используются только параметры context и params.
 Но если нам необходимо передать больше параметров, то система его создать не сможет. В этом случае придется создавать вручную чз
 RefreshDataWorkerFactory (см. класс)
+UPD since lesson 11.19: теперь у нас нет класса RefreshDataWorkerFactory, поскольку у нас теперь универсальная фабрика для
+создания различных воркеров. См.
  */
 
-class RefreshDataWorker(
-    context: Context,
-    params: WorkerParameters,
+class RefreshDataWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
     private val coinInfoDao: CoinInfoDao,
     private val apiService: ApiService,
     private val mapper: CoinMapper
 ) : CoroutineWorker(context, params) {
-
 
     override suspend fun doWork(): Result {
         // В комментариях: бесконечный цикл - плохая практика для фоновых сервисов.
@@ -44,6 +48,11 @@ class RefreshDataWorker(
             }
             delay(DEFAULT_LOAD_DATA_DELAY)
         }
+    }
+
+    @AssistedFactory
+    interface Factory: ChildWorkerFactory {
+        override fun create(context: Context, workerParameters: WorkerParameters): RefreshDataWorker
     }
 
     companion object {

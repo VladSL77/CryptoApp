@@ -2,7 +2,7 @@ package com.example.cryptoapp
 
 import android.app.Application
 import androidx.work.Configuration
-import com.example.cryptoapp.data.workers.RefreshDataWorkerFactory
+import com.example.cryptoapp.data.workers.CoinWorkerFactory
 import com.example.cryptoapp.di.DaggerApplicationComponent
 import javax.inject.Inject
 
@@ -16,7 +16,7 @@ class CoinApp : Application(), Configuration.Provider {
 
     // Всё ради передачи дополнительных параметров в Воркер чз Даггер
     @Inject
-    lateinit var refreshDataWorkerFactory: RefreshDataWorkerFactory
+    lateinit var coinWorkerFactory: CoinWorkerFactory
 
     val component by lazy {
         DaggerApplicationComponent.factory()
@@ -33,6 +33,6 @@ class CoinApp : Application(), Configuration.Provider {
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(refreshDataWorkerFactory)
+            .setWorkerFactory(coinWorkerFactory)
             .build()
 }
