@@ -5,19 +5,25 @@ import androidx.work.CoroutineWorker
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
-import com.example.cryptoapp.data.database.AppDatabase
+import com.example.cryptoapp.data.database.CoinInfoDao
 import com.example.cryptoapp.data.mappers.CoinMapper
-import com.example.cryptoapp.data.network.ApiFactory
+import com.example.cryptoapp.data.network.ApiService
 import kotlinx.coroutines.delay
+
+/*
+В обычном случае система создает экземпляр класса Воркер сама, где по умолчанию используются только параметры context и params.
+Но если нам необходимо передать больше параметров, то система его создать не сможет. В этом случае придется создавать вручную чз
+RefreshDataWorkerFactory (см. класс)
+ */
 
 class RefreshDataWorker(
     context: Context,
-    params: WorkerParameters
-    ) : CoroutineWorker(context, params) {
+    params: WorkerParameters,
+    private val coinInfoDao: CoinInfoDao,
+    private val apiService: ApiService,
+    private val mapper: CoinMapper
+) : CoroutineWorker(context, params) {
 
-    private val coinInfoDao = AppDatabase.getInstance(context).coinInfoDao()
-    private val apiService = ApiFactory.apiService
-    private val mapper = CoinMapper()
 
     override suspend fun doWork(): Result {
         // В комментариях: бесконечный цикл - плохая практика для фоновых сервисов.
