@@ -2,11 +2,9 @@ package com.example.cryptoapp
 
 import android.app.Application
 import androidx.work.Configuration
-import com.example.cryptoapp.data.database.AppDatabase
-import com.example.cryptoapp.data.mappers.CoinMapper
-import com.example.cryptoapp.data.network.ApiFactory
 import com.example.cryptoapp.data.workers.RefreshDataWorkerFactory
 import com.example.cryptoapp.di.DaggerApplicationComponent
+import javax.inject.Inject
 
 /*
 Для возможности самостоятельно создавать класс Воркера нам нужно унаследоваться от Configuration.Provider и переопределить
@@ -16,22 +14,25 @@ import com.example.cryptoapp.di.DaggerApplicationComponent
  */
 class CoinApp : Application(), Configuration.Provider {
 
+    // Всё ради передачи дополнительных параметров в Воркер чз Даггер
+    @Inject
+    lateinit var refreshDataWorkerFactory: RefreshDataWorkerFactory
+
     val component by lazy {
         DaggerApplicationComponent.factory()
             .create(this)
     }
 
     /*
-    Однако, в текущей версии (урок 11.17) это не совсем правильная реализация, поскольку в этом случае мы можем создавать ТОЛЬКО
-    один единственный Воркер (фабрика возвращает только один класс). С этим разберемся позже.
+    Именно тут мы инжектим зависимости для нашего класса Воркера, используя при этом фабрику
      */
+    override fun onCreate() {
+        component.inject(this)
+        super.onCreate()
+    }
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(
-                RefreshDataWorkerFactory(
-                    AppDatabase.getInstance(this).coinInfoDao(),
-                    ApiFactory.apiService,
-                    CoinMapper()
-                )
-            ).build()
+            .setWorkerFactory(refreshDataWorkerFactory)
+            .build()
 }
